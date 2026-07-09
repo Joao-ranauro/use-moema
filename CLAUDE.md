@@ -6,7 +6,7 @@
 - **Animações**: GSAP + `@gsap/react` (useGSAP) + Motion (`motion/react`) + Lenis (smooth scroll)
 - **Formulário**: react-hook-form + zod (validação wired no lead schema)
 - **Notificações**: Resend (email) + Telegram Bot (mensagem instantânea a cada lead)
-- **Tracking**: Vercel Web Analytics (`@vercel/analytics`) + Facebook Pixel (`fbevents.js`)
+- **Tracking**: Vercel Web Analytics (`@vercel/analytics`) + Facebook Pixel (`fbevents.js`) + PostHog Cloud US (`posthog-js` — heatmap, session replay, funil do formulário; painel interno em `/admin-lp`)
 - **Idioma**: pt-BR
 - **Dev**: `npm run dev` → localhost:3000
 - **Build**: `npm run build`
@@ -93,21 +93,33 @@ Documento com 30 chunks canônicos. Todas as informações sobre o empreendiment
 
 ```
 src/
+  instrumentation-client.ts ← init do posthog-js (condicional a NEXT_PUBLIC_POSTHOG_KEY; nunca em iframe)
+  proxy.ts            ← auth do painel: protege /api/admin/* com cookie (convenção Next 16, ex-middleware)
   app/
     page.tsx          ← ordena as seções: Hero→Location→Manifesto→Residences→Investment→Amenities (6 seções + InterestModal)
     layout.tsx        ← InterVariable font, SmoothScrollProvider, Facebook Pixel, Vercel Analytics, metadata pt-BR
     globals.css       ← todo o design system (cores, tipografia, efeitos, utilidades)
     obrigado/
       page.tsx        ← página pós-lead — dispara fbq("track","Lead") para o Facebook Pixel
+    admin-lp/
+      page.tsx        ← painel interno (noindex, force-dynamic): cookie válido ? dashboard : login
+    api/admin/
+      login/route.ts  ← POST senha → cookie httpOnly 30d; DELETE = logout (rate limit 10/min)
+      stats/route.ts  ← KPIs via HogQL (ao vivo, visitantes, tempo médio, CTAs, funil) — cache 30s
+      heatmap/route.ts← pontos da Heatmaps API do PostHog (click/rageclick/scrolldepth) — cache 60s
   components/
     sections/         ← 8 componentes disponíveis (6 ativas em page.tsx + ArchitectureSection e ContactSection não usadas)
     layout/           ← Header, Footer, MobileMenu
     ui/               ← Button, Counter, GlassCard, RevealText, ParallaxImage
+    admin/            ← AdminLogin, AdminDashboard (polling 30s), HeatmapViewer (iframe da LP + canvas de calor)
     providers/        ← SmoothScrollProvider (Lenis + GSAP ScrollTrigger sync)
   lib/
     constants.ts      ← NAV_ITEMS, DISTANCES, AMENITIES, LEGAL_TEXT, ADDRESS
     utils.ts          ← cn() — class name merge
     facebook-pixel.ts ← helper FB Pixel (FB_PIXEL_ID, pageview(), event())
+    posthog.ts        ← helper capture() + tipo CtaOrigem (no-op sem key/SSR/iframe)
+    posthog-admin.ts  ← server-only: hogql(), heatmapData(), cache TTL in-memory (Personal API Key)
+    admin-auth.ts     ← token sha256 da senha (Web Crypto), validação em tempo constante
   fonts/
     InterVariable.woff2
 public/
@@ -241,12 +253,16 @@ public/
 ### Variáveis de Ambiente (`.env.local`)
 | Variável | Serviço |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase (evnehcjypsnzranpygek) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase |
+| `SUPABASE_URL` | Supabase (evnehcjypsnzranpygek) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase (service role, server-only — única key usada) |
 | `RESEND_API_KEY` | Resend (email) |
 | `TELEGRAM_BOT_TOKEN` | Telegram Bot |
 | `TELEGRAM_CHAT_ID` | Telegram Chat |
 | `NEXT_PUBLIC_FACEBOOK_PIXEL_ID` | Facebook Pixel |
+| `NEXT_PUBLIC_POSTHOG_KEY` | PostHog — Project API Key `phc_...` (pública, captura) |
+| `POSTHOG_PERSONAL_API_KEY` | PostHog — Personal API Key `phx_...` (server-only, escopos Query:Read + Heatmaps:Read) |
+| `POSTHOG_PROJECT_ID` | PostHog — ID numérico do projeto (server-only) |
+| `ADMIN_LP_PASSWORD` | Senha do painel `/admin-lp` (server-only) |
 
 ### Integrações Verificadas
 - Supabase insert: funcionando
@@ -288,7 +304,7 @@ Fundamentos de SEO todos no ar — ao mexer em metadata/copy, manter estas peça
 - **H1**: no Hero (`HeroSection.tsx`) — o contêiner da logo é um `<h1>` com `<span className="sr-only">`
   keyword-rich. Visual idêntico; NÃO remover o sr-only nem rebaixar para div
 - **`src/app/sitemap.ts`** → `/sitemap.xml` (só a home) e **`src/app/robots.ts`** → `/robots.txt`
-  (allow all, disallow `/api/`, aponta o sitemap)
+  (allow all, disallow `/api/` e `/admin-lp`, aponta o sitemap)
 - **`/obrigado` é noindex** via `src/app/obrigado/layout.tsx` (metadata robots noindex/nofollow) — página de
   conversão, não deve rankear. Por isso NÃO entra no sitemap e NÃO é bloqueada no robots.txt (o Google
   precisa crawlear para ver o noindex)
@@ -317,6 +333,35 @@ Fundamentos de SEO todos no ar — ao mexer em metadata/copy, manter estas peça
   - `PageView` — dispara em toda página (via script inline no layout)
   - `Lead` — dispara na página `/obrigado` (via fbq retry loop)
 - Página `/obrigado`: redireciona pós-lead, dispara evento Lead para o Pixel
+- **Guard de iframe**: o script inline só roda se `window.self===window.top` — o painel `/admin-lp`
+  embeda a LP num iframe (heatmap) e NÃO pode disparar PageView lá dentro. Não remover o guard
+
+### PostHog (heatmap + replay + funil — implementado 2026-07-09)
+- **Conta**: PostHog Cloud US, plano free (1M eventos/mês + 5k replays/mês) — login joaomendesranauro@gmail.com
+- **Init**: `src/instrumentation-client.ts` (convenção Next 15.3+) — condicional a `NEXT_PUBLIC_POSTHOG_KEY`,
+  nunca inicializa dentro de iframe. Config: autocapture, heatmaps, `capture_pageleave` (tempo de sessão),
+  rageclick, session recording com `maskAllInputs: true` (NUNCA gravar nome/email/telefone digitados)
+- **Reverse proxy**: `/ingest/*` → `us.i.posthog.com` via rewrites no `next.config.ts` (fura ad-blockers).
+  A flag `skipTrailingSlashRedirect: true` é OBRIGATÓRIA para o ingest — não remover
+- **Eventos custom SEM PII** (helper `capture()` em `src/lib/posthog.ts`):
+  - `cta_interesse_click {origem: header|mobile_menu|location|amenities}` — handler central em `page.tsx`
+    (a prop `onInterestClick` das seções recebe a origem — assinatura `(origem: CtaOrigem) => void`)
+  - `modal_aberto` · `modal_step_completo {step, step_nome}` · `modal_abandonado {step, campos_preenchidos}`
+    (só NOMES de campos) · `lead_enviado {motivation, budget}` · `lead_erro {erro}` — em `InterestModal.tsx`
+- **Nunca enviar PII** (nome/email/telefone digitados) em eventos — só labels, flags e nomes de campos
+
+### Painel /admin-lp (implementado 2026-07-09)
+- **URL**: usemoema.com.br/admin-lp — senha única (`ADMIN_LP_PASSWORD`), cookie httpOnly 30 dias
+- **Auth**: `src/proxy.ts` dá 401 em `/api/admin/*` sem cookie; a página decide login × dashboard no server
+  component. Token = sha256(salt::senha), comparação em tempo constante (`src/lib/admin-auth.ts`)
+- **Dados**: `/api/admin/stats` (HogQL: ao vivo 5min, visitantes/pageviews hoje/7d/30d, tempo médio de
+  sessão, cliques por CTA, funil do modal com abandonos por step) e `/api/admin/heatmap` (pontos da
+  Heatmaps API). Cache in-memory 30–60s → folga vs. rate limit da Query API (2400/h)
+- **Heatmap visual**: iframe da própria LP (`src="/"`, mesma origem) com canvas de calor INJETADO dentro do
+  iframe — camada absolute (documento) + camada fixed (header). Viewport realista: desktop 1440×900
+  escalado, mobile 390×844. Limitação conhecida: seções com GSAP pin (Amenities) espalham o calor no eixo Y
+- **Guards anti-poluição**: PostHog, FB Pixel e vídeo do hero não rodam dentro do iframe do painel
+- **SEO**: noindex (metadata) + disallow no robots.ts + fora do sitemap
 
 ---
 

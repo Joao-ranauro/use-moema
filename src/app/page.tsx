@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { capture, type CtaOrigem } from "@/lib/posthog";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -14,16 +15,21 @@ import { InterestModal } from "@/components/ui/InterestModal";
 export default function Home() {
   const [interestOpen, setInterestOpen] = useState(false);
 
+  const openInterest = useCallback((origem: CtaOrigem) => {
+    capture("cta_interesse_click", { origem });
+    setInterestOpen(true);
+  }, []);
+
   return (
     <>
-      <Header onInterestClick={() => setInterestOpen(true)} />
+      <Header onInterestClick={openInterest} />
       <main>
         <HeroSection />
-        <LocationSection onInterestClick={() => setInterestOpen(true)} />
+        <LocationSection onInterestClick={openInterest} />
         <ManifestoSection />
         <ResidencesSection />
         <InvestmentSection />
-        <AmenitiesSection onInterestClick={() => setInterestOpen(true)} />
+        <AmenitiesSection onInterestClick={openInterest} />
       </main>
       <Footer />
       <InterestModal

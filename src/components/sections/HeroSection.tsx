@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import gsap from "gsap";
@@ -12,6 +12,18 @@ gsap.registerPlugin(ScrollTrigger);
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Dentro do iframe do /admin-lp (heatmap) o vídeo não toca — aborta o
+  // download (~1,4 MB) e fica no poster
+  useEffect(() => {
+    const video = videoRef.current;
+    if (window.self !== window.top && video) {
+      video.pause();
+      video.removeAttribute("autoplay");
+      video.querySelector("source")?.remove();
+      video.load();
+    }
+  }, []);
 
   useGSAP(
     () => {
@@ -43,6 +55,7 @@ export function HeroSection() {
         muted
         loop
         playsInline
+        poster="/images/hero-poster.webp"
         className="absolute inset-0 h-full w-full object-cover"
         style={{ willChange: "transform" }}
       >

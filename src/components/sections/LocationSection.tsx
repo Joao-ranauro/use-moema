@@ -5,11 +5,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { DISTANCES, ADDRESS } from "@/lib/constants";
+import type { CtaOrigem } from "@/lib/posthog";
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface LocationSectionProps {
-  onInterestClick: () => void;
+  onInterestClick: (origem: CtaOrigem) => void;
 }
 
 export function LocationSection({ onInterestClick }: LocationSectionProps) {
@@ -107,7 +108,7 @@ export function LocationSection({ onInterestClick }: LocationSectionProps) {
             </p>
             <div className="mt-12 flex justify-center lg:justify-start">
               <button
-                onClick={onInterestClick}
+                onClick={() => onInterestClick("location")}
                 className="border border-black px-10 py-3.5 text-xs font-medium tracking-[0.08em] uppercase text-black hover:bg-black hover:text-white transition-colors duration-300 cursor-pointer"
               >
                 Tenho Interesse

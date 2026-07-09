@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import Image from "next/image";
 import { submitLead } from "@/lib/leads";
 import { event as fbEvent } from "@/lib/facebook-pixel";
+import { capture } from "@/lib/posthog";
 
 /* ─── Types ─── */
 interface InterestModalProps {
@@ -33,6 +34,8 @@ const MOTIVATIONS = [
   { value: "moradia", label: "Moradia" },
   { value: "investimento", label: "Investimento" },
 ] as const;
+
+const STEP_NOMES = ["contato", "intencao", "investimento"] as const;
 
 /* ─── Phone mask helper ─── */
 function formatPhone(value: string): string {
@@ -106,6 +109,7 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
     formState: { errors },
     watch,
     setValue,
+    getValues,
     reset,
   } = useForm<FormData>({
     defaultValues: {
@@ -125,6 +129,11 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
     setMounted(true);
   }, []);
 
+  // Tracking: abertura do modal
+  useEffect(() => {
+    if (open) capture("modal_aberto");
+  }, [open]);
+
   // Body scroll lock + ESC
   useEffect(() => {
     if (open) {
@@ -138,6 +147,16 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
   }, [open]);
 
   const handleClose = useCallback(() => {
+    // Tracking: abandono (X/overlay/ESC — o submit com sucesso chama onClose()
+    // direto, então nunca gera falso abandono). Só NOMES de campos, nunca valores.
+    const values = getValues();
+    const campos_preenchidos = (Object.entries(values) as [string, unknown][])
+      .filter(([, v]) =>
+        Array.isArray(v) ? v.length > 0 : String(v ?? "").trim() !== ""
+      )
+      .map(([k]) => k);
+    capture("modal_abandonado", { step: step + 1, campos_preenchidos });
+
     onClose();
     // Reset after close animation
     setTimeout(() => {
@@ -148,7 +167,7 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
       setSubmitError(null);
       reset();
     }, 300);
-  }, [onClose, reset]);
+  }, [onClose, reset, getValues, step]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -160,6 +179,10 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
 
   // Navigation
   const next = () => {
+    capture("modal_step_completo", {
+      step: step + 1,
+      step_nome: STEP_NOMES[step],
+    });
     setDirection(1);
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
@@ -217,11 +240,21 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
 
     if (result.success) {
       fbEvent("CompleteRegistration");
+      // Capturar ANTES do onClose — o posthog-js enfileira e envia via
+      // sendBeacon mesmo com o redirect logo depois
+      capture("modal_step_completo", { step: 3, step_nome: STEP_NOMES[2] });
+      capture("lead_enviado", {
+        motivation: data.motivation,
+        budget: data.budget,
+      });
       onClose();
       setTimeout(() => {
         window.location.href = "/obrigado";
       }, 300);
     } else {
+      capture("lead_erro", {
+        erro: result.error ?? "desconhecido",
+      });
       setSubmitError(result.error ?? "Erro ao enviar. Tente novamente.");
     }
   };
