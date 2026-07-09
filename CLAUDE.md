@@ -271,6 +271,10 @@ public/
 - Instagram: funcionando (verificado 2026-03-12)
 - Facebook Pixel: funcionando (Pixel ID 1351205769698308, verificado 2026-07-07)
 - Vercel Web Analytics: funcionando (habilitado via API, verificado 2026-04-10)
+- PostHog (captura + heatmap + funil): funcionando em produção (Project ID 504175, US Cloud,
+  verificado 2026-07-09 — túnel /ingest 200, painel puxando visitantes/tempo de sessão reais)
+- Painel `/admin-lp`: no ar e verificado 2026-07-09 (login + leitura de stats OK em produção).
+  Senha atual = PROVISÓRIA (`admin-lp`, fraca) — trocar por definitiva quando o João decidir
 
 ---
 
@@ -336,8 +340,13 @@ Fundamentos de SEO todos no ar — ao mexer em metadata/copy, manter estas peça
 - **Guard de iframe**: o script inline só roda se `window.self===window.top` — o painel `/admin-lp`
   embeda a LP num iframe (heatmap) e NÃO pode disparar PageView lá dentro. Não remover o guard
 
-### PostHog (heatmap + replay + funil — implementado 2026-07-09)
+### PostHog (heatmap + replay + funil — implementado e verificado em produção 2026-07-09)
 - **Conta**: PostHog Cloud US, plano free (1M eventos/mês + 5k replays/mês) — login joaomendesranauro@gmail.com
+- **Projeto**: ID `504175`, região US Cloud. Chaves nas env vars (NÃO versionar valores): `NEXT_PUBLIC_POSTHOG_KEY`
+  (Project API Key pública `phc_...`, captura), `POSTHOG_PERSONAL_API_KEY` (`phx_...` server-only, leitura do
+  painel), `POSTHOG_PROJECT_ID`. Todas já em `.env.local` e na Vercel (Production)
+- **Pendente (João)**: ligar gravação de sessão em Settings → Session replay → "Record user sessions"
+  (heatmap e funil já funcionam sem isso; só falta para assistir os vídeos das sessões)
 - **Init**: `src/instrumentation-client.ts` (convenção Next 15.3+) — condicional a `NEXT_PUBLIC_POSTHOG_KEY`,
   nunca inicializa dentro de iframe. Config: autocapture, heatmaps, `capture_pageleave` (tempo de sessão),
   rageclick, session recording com `maskAllInputs: true` (NUNCA gravar nome/email/telefone digitados)
