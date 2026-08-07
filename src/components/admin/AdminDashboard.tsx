@@ -28,6 +28,7 @@ interface Stats {
 }
 
 const CTA_LABELS: Record<string, string> = {
+  hero: "Hero (CTA laranja)",
   header: "Topo (header)",
   mobile_menu: "Menu mobile",
   location: "Seção Localização",

@@ -51,3 +51,6 @@ next-env.d.ts
 
 .vercel
 .env*.local
+
+# Saída dos testes visuais Playwright
+tests/output/

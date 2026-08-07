@@ -96,7 +96,9 @@ src/
   instrumentation-client.ts ← init do posthog-js (condicional a NEXT_PUBLIC_POSTHOG_KEY; nunca em iframe)
   proxy.ts            ← auth do painel: protege /api/admin/* com cookie (convenção Next 16, ex-middleware)
   app/
-    page.tsx          ← ordena as seções: Hero→Location→Manifesto→Residences→Investment→Amenities (6 seções + InterestModal)
+    page.tsx          ← ordena as seções: Hero→Location→Manifesto→Residences→Investment→Amenities (6 seções + InterestModal).
+                        `openInterest(origem)` é o handler único dos 5 CTAs (captura no PostHog + abre o modal) e
+                        tem guard de iframe — dentro do /admin-lp o modal não abre
     layout.tsx        ← InterVariable font, SmoothScrollProvider, Facebook Pixel, Vercel Analytics, metadata pt-BR
     globals.css       ← todo o design system (cores, tipografia, efeitos, utilidades)
     obrigado/
@@ -114,7 +116,7 @@ src/
     admin/            ← AdminLogin, AdminDashboard (polling 30s), HeatmapViewer (iframe da LP + canvas de calor)
     providers/        ← SmoothScrollProvider (Lenis + GSAP ScrollTrigger sync)
   lib/
-    constants.ts      ← NAV_ITEMS, DISTANCES, AMENITIES, LEGAL_TEXT, ADDRESS
+    constants.ts      ← NAV_ITEMS, DISTANCES, AMENITIES, SCARCITY_LABEL, LEGAL_TEXT, ADDRESS
     utils.ts          ← cn() — class name merge
     facebook-pixel.ts ← helper FB Pixel (FB_PIXEL_ID, pageview(), event())
     posthog.ts        ← helper capture() + tipo CtaOrigem (no-op sem key/SSR/iframe)
@@ -141,6 +143,15 @@ public/
 - **White** `#FFFFFF` — dominante (60-70%)
 - **Black** `#000000` — secundário (20-30%)
 - **Steel** `#BCBFCC` — accent (5-10%) + variantes: steel-5, steel-10, steel-12, steel-18, steel-20, steel-40, steel-60
+- **Orange CTA** `#FF6B1A` (hover `#E85E0F`) — **EXCEÇÃO FECHADA ao BRD-002** (aprovada pelo João, 07.08.26).
+  Existe só para **2 elementos do Hero**: o botão "Tenho interesse" e o selo "Últimas unidades".
+  Regras duras:
+  - Mora em `:root` **fora** do `@theme inline`, exposto por 2 classes semânticas (`.cta-hero`, `.pill-escassez`) —
+    NÃO promover a token `--color-*`, senão o Tailwind v4 gera `bg-`/`text-`/`border-` do laranja para a LP inteira
+  - Proibido em qualquer outra seção, hover, link, ícone ou borda. Máximo **2 elementos laranja** na LP, ambos acima da dobra
+  - Guarda de auditoria: `grep -rn "FF6B1A" src/ | grep -v globals.css` → **0 linhas**
+  - Acessibilidade: branco sobre `#FF6B1A` = **2,85:1** (reprova AA). Exceção consciente, decidida pelo João.
+    Se um dia quiser conformidade: texto preto (7,37:1) ou laranja `#C24A00` (4,91:1 com branco)
 
 ### Tipografia (Inter — única fonte)
 | Classe | Tamanho (clamp) | Peso | Uso |
@@ -162,6 +173,8 @@ public/
 | `.btn-mask` | Efeito clip-path fill no hover de botões |
 | `.hover-underline` | Underline que aparece com scaleX no hover |
 | `.scroll-indicator` | Animação CSS bounce para indicador de scroll |
+| `.cta-hero` | Botão laranja do Hero (exceção de marca — ver Paleta) |
+| `.pill-escassez` / `.pill-escassez-dot` | Selo "Últimas unidades" (laranja translúcido + blur) |
 
 ### Easing
 - `--ease-out-expo`: `cubic-bezier(0.16, 1, 0.3, 1)`
@@ -208,6 +221,15 @@ public/
 - Hierarquia: H1 dominante, H2 estrutural, corpo enxuto
 - Fotos: muito branco, arquitetura como produto, composição limpa
 - Proibido: gradientes exagerados, muitas cores, textos longos, ícones em excesso
+  (única exceção viva: o laranja `#FF6B1A` do CTA do Hero — ver Paleta)
+
+### Claim de escassez (07.08.26)
+- O selo "Últimas unidades" do Hero vem de `SCARCITY_LABEL` em `src/lib/constants.ts`
+- **Kill switch**: setar `SCARCITY_LABEL = null` remove o selo da LP (testado — layout não quebra)
+- O claim precisa ser **verdadeiro enquanto estiver no ar** (CDC art. 37). Revalidar com o comercial a cada
+  virada de mês; se a disponibilidade subir, trocar o texto ou desligar
+- Sem número, sem contador, sem exclamação, sem animação piscante — o RAG (BRD-006) proíbe promessa/urgência
+  fabricada; "poucas unidades / prédio boutique" (MRK-001, SLS-002) é o vocabulário seguro
 
 ---
 
@@ -215,7 +237,7 @@ public/
 
 | Seção | Arquivo | Anchor | Fundo | Animação Principal | Dados |
 |---|---|---|---|---|---|
-| Hero | `HeroSection.tsx` | — | video `hero.webm` + gradient | GSAP scrub scale+fade no vídeo | Hardcoded (logo, subtítulo) |
+| Hero | `HeroSection.tsx` | — | video `hero.webm` + gradient | GSAP scrub scale+fade no vídeo + stagger motion (logo→subtítulo→caption→CTA) | Hardcoded (logo, subtítulo) + `SCARCITY_LABEL`; recebe `onInterestClick` (origem `hero`) |
 | Location | `LocationSection.tsx` | `#localizacao` | branco | GSAP stagger rows de distâncias | `DISTANCES`, `ADDRESS` |
 | Manifesto | `ManifestoSection.tsx` | `#manifesto` | branco | GSAP 3D rotateX flip-in por linha | Hardcoded (53 un, Dez 2027) |
 | Residences | `ResidencesSection.tsx` | `#residencias` | branco | GSAP clipPath inset reveal (scrub) | `TYPOLOGIES` (local) |
@@ -353,7 +375,7 @@ Fundamentos de SEO todos no ar — ao mexer em metadata/copy, manter estas peça
 - **Reverse proxy**: `/ingest/*` → `us.i.posthog.com` via rewrites no `next.config.ts` (fura ad-blockers).
   A flag `skipTrailingSlashRedirect: true` é OBRIGATÓRIA para o ingest — não remover
 - **Eventos custom SEM PII** (helper `capture()` em `src/lib/posthog.ts`):
-  - `cta_interesse_click {origem: header|mobile_menu|location|amenities}` — handler central em `page.tsx`
+  - `cta_interesse_click {origem: hero|header|mobile_menu|location|amenities}` — handler central em `page.tsx`
     (a prop `onInterestClick` das seções recebe a origem — assinatura `(origem: CtaOrigem) => void`)
   - `modal_aberto` · `modal_step_completo {step, step_nome}` · `modal_abandonado {step, campos_preenchidos}`
     (só NOMES de campos) · `lead_enviado {motivation, budget}` · `lead_erro {erro}` — em `InterestModal.tsx`
@@ -369,7 +391,12 @@ Fundamentos de SEO todos no ar — ao mexer em metadata/copy, manter estas peça
 - **Heatmap visual**: iframe da própria LP (`src="/"`, mesma origem) com canvas de calor INJETADO dentro do
   iframe — camada absolute (documento) + camada fixed (header). Viewport realista: desktop 1440×900
   escalado, mobile 390×844. Limitação conhecida: seções com GSAP pin (Amenities) espalham o calor no eixo Y
-- **Guards anti-poluição**: PostHog, FB Pixel e vídeo do hero não rodam dentro do iframe do painel
+- **Guards anti-poluição**: PostHog, FB Pixel e vídeo do hero não rodam dentro do iframe do painel; desde
+  07.08.26 o `openInterest` de `page.tsx` também não abre o InterestModal dentro do iframe (o CTA continua
+  RENDERIZANDO lá — o heatmap é posicional e precisa do layout idêntico ao que o visitante vê)
+- **Rótulo de CTA novo**: o mapa `CTA_LABELS` vive em `src/components/admin/AdminDashboard.tsx` (NÃO na rota
+  `/api/admin/stats`, que agrega `properties.origem` genericamente). Toda origem nova em `CtaOrigem` precisa
+  de uma entrada lá, senão o painel mostra a chave crua (`hero`) via fallback `?? c.origem`
 - **SEO**: noindex (metadata) + disallow no robots.ts + fora do sitemap
 
 ---

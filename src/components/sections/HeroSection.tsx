@@ -6,10 +6,16 @@ import { motion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { SCARCITY_LABEL } from "@/lib/constants";
+import type { CtaOrigem } from "@/lib/posthog";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onInterestClick: (origem: CtaOrigem) => void;
+}
+
+export function HeroSection({ onInterestClick }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -126,8 +132,43 @@ export function HeroSection() {
           >
             Moema, São Paulo — 100% R2V
           </motion.p>
-        </motion.div>
 
+          {/* CTA primário — laranja é exceção de marca (ver globals.css) */}
+          <motion.div
+            className="mt-8 flex flex-col items-start gap-4 md:flex-row md:items-center"
+            variants={{
+              hidden: { opacity: 0, y: 20 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                transition: { delay: 0.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+              },
+            }}
+          >
+            <button
+              onClick={() => onInterestClick("hero")}
+              className="cta-hero group inline-flex w-full cursor-pointer items-center justify-center gap-3 px-10 py-4 text-[13px] font-semibold tracking-[0.08em] uppercase text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:w-auto"
+            >
+              Tenho interesse
+              <span
+                aria-hidden
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              >
+                →
+              </span>
+            </button>
+
+            {SCARCITY_LABEL && (
+              <span className="pill-escassez inline-flex items-center gap-2 px-4 py-2 text-caption text-white/90">
+                <span
+                  aria-hidden
+                  className="pill-escassez-dot h-1.5 w-1.5 rounded-full"
+                />
+                {SCARCITY_LABEL}
+              </span>
+            )}
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

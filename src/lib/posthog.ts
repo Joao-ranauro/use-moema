@@ -1,6 +1,11 @@
 import posthog from "posthog-js";
 
-export type CtaOrigem = "header" | "mobile_menu" | "location" | "amenities";
+export type CtaOrigem =
+  | "hero"
+  | "header"
+  | "mobile_menu"
+  | "location"
+  | "amenities";
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();
 

@@ -46,6 +46,13 @@ export const AMENITIES = [
   },
 ] as const;
 
-export const LEGAL_TEXT = `Memorial de incorporação averbado na matrícula nº 147.561 do 14º Oficial de Registro de Imóveis de São Paulo. Alvará nº 54088-25-SP-ALV. Imagens ilustrativas. Condições conforme memorial e instrumentos contratuais.`;
+/**
+ * Selo de escassez do Hero. Kill switch: setar `null` remove o selo da LP.
+ * Revalidar com o comercial a cada virada de mês — o claim precisa ser
+ * verdadeiro enquanto estiver no ar.
+ */
+export const SCARCITY_LABEL: string | null = "Últimas unidades";
+
+export const LEGAL_TEXT =`Memorial de incorporação averbado na matrícula nº 147.561 do 14º Oficial de Registro de Imóveis de São Paulo. Alvará nº 54088-25-SP-ALV. Imagens ilustrativas. Condições conforme memorial e instrumentos contratuais.`;
 
 export const ADDRESS = "Alameda dos Anapurus, 1216 — Moema — São Paulo — SP";

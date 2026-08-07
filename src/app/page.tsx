@@ -16,6 +16,9 @@ export default function Home() {
   const [interestOpen, setInterestOpen] = useState(false);
 
   const openInterest = useCallback((origem: CtaOrigem) => {
+    // Dentro do iframe do /admin-lp (heatmap) o modal não deve abrir por
+    // cima da LP inspecionada — capture() já é no-op lá
+    if (window.self !== window.top) return;
     capture("cta_interesse_click", { origem });
     setInterestOpen(true);
   }, []);
@@ -24,7 +27,7 @@ export default function Home() {
     <>
       <Header onInterestClick={openInterest} />
       <main>
-        <HeroSection />
+        <HeroSection onInterestClick={openInterest} />
         <LocationSection onInterestClick={openInterest} />
         <ManifestoSection />
         <ResidencesSection />

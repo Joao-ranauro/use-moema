@@ -103,7 +103,7 @@ export function AmenitiesSection({ onInterestClick }: AmenitiesSectionProps) {
         <div className="flex-shrink-0 flex items-center justify-center px-6 py-12 lg:w-[40vw] lg:h-[75vh] lg:mr-12">
           <button
             onClick={() => onInterestClick("amenities")}
-            className="border border-black px-10 py-3.5 text-xs font-medium tracking-[0.08em] uppercase text-black hover:bg-black hover:text-white transition-colors duration-300 cursor-pointer"
+            className="bg-black px-10 py-3.5 text-xs font-medium tracking-[0.08em] uppercase text-white hover:bg-black/85 transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
           >
             Tenho Interesse
           </button>
