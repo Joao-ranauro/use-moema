@@ -220,10 +220,11 @@ body {
    EXCEÇÃO DE MARCA — laranja de CTA (aprovado pelo João, 07.08.26)
 
    BRD-002 define a paleta oficial: white / black / steel. O #FF6B1A é
-   EXCEÇÃO ÚNICA e FECHADA, restrita a 2 elementos do Hero: o botão
-   "Tenho interesse" e o selo "Últimas unidades".
+   EXCEÇÃO documentada, restrita a UMA função: a chamada de conversão
+   "Tenho interesse" (todos os CTAs da LP) e o selo "Últimas unidades".
 
-   PROIBIDO usar em qualquer outra seção, hover, link, ícone ou borda.
+   PROIBIDO em texto corrido, títulos, links de navegação, ícones, bordas
+   de seção ou qualquer elemento que não seja o CTA de interesse.
    PROIBIDO promover a token do @theme inline (geraria utilitários bg-,
    text-, border- e from- do laranja disponíveis na LP inteira — é
    justamente o vazamento que evitamos).
@@ -236,13 +237,16 @@ body {
   --cta-orange-hover: #E85E0F;
 }
 
-.cta-hero {
+.cta-interesse {
   background: var(--cta-orange);
+  color: #FFFFFF;
+  border: none;
   transition: background-color 0.3s var(--ease-out-quart);
 }
 
-.cta-hero:hover {
+.cta-interesse:hover {
   background: var(--cta-orange-hover);
+  color: #FFFFFF;
 }
 
 .pill-escassez {

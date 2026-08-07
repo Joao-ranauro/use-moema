@@ -36,7 +36,7 @@ export function MobileMenu({ open, onClose, onNavClick, onInterestClick }: Mobil
             ))}
             <motion.button
               onClick={onInterestClick}
-              className="mt-4 border border-white/30 px-8 py-3 text-xs font-medium tracking-[0.08em] uppercase text-white cursor-pointer"
+              className="cta-interesse mt-4 px-8 py-3.5 text-xs font-semibold tracking-[0.08em] uppercase cursor-pointer"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{

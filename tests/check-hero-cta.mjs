@@ -12,7 +12,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const out = resolve(__dirname, "output");
 mkdirSync(out, { recursive: true });
 
-const URL = "http://localhost:3000";
+const URL = "http://localhost:3100";
 const browser = await chromium.launch();
 
 /* ---------- Desktop 1440x900 ---------- */
@@ -22,11 +22,11 @@ await d.goto(URL, { waitUntil: "domcontentloaded" });
 await d.waitForTimeout(2500);
 await d.screenshot({ path: `${out}/hero-desktop.png` });
 
-const boxD = await d.locator("button.cta-hero").boundingBox();
+const boxD = await d.locator("button.cta-interesse.group").boundingBox();
 console.log("desktop  botão:", JSON.stringify(boxD));
 console.log("desktop  selo visível:", await d.locator(".pill-escassez").isVisible());
 
-await d.locator("button.cta-hero").click();
+await d.locator("button.cta-interesse.group").click();
 await d.waitForTimeout(900);
 await d.screenshot({ path: `${out}/modal-aberto.png` });
 console.log("modal abriu:", (await d.locator("form").count()) > 0);
@@ -48,7 +48,7 @@ await m.goto(URL, { waitUntil: "domcontentloaded" });
 await m.waitForTimeout(2500);
 await m.screenshot({ path: `${out}/hero-mobile.png` });
 
-const boxM = await m.locator("button.cta-hero").boundingBox();
+const boxM = await m.locator("button.cta-interesse.group").boundingBox();
 console.log("mobile   botão:", JSON.stringify(boxM));
 console.log("mobile   altura >= 44px:", (boxM?.height ?? 0) >= 44);
 console.log(

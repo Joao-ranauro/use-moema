@@ -147,7 +147,7 @@ export function HeroSection({ onInterestClick }: HeroSectionProps) {
           >
             <button
               onClick={() => onInterestClick("hero")}
-              className="cta-hero group inline-flex w-full cursor-pointer items-center justify-center gap-3 px-10 py-4 text-[13px] font-semibold tracking-[0.08em] uppercase text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:w-auto"
+              className="cta-interesse group inline-flex w-full cursor-pointer items-center justify-center gap-3 px-10 py-4 text-[13px] font-semibold tracking-[0.08em] uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:w-auto"
             >
               Tenho interesse
               <span

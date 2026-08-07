@@ -73,11 +73,7 @@ export function Header({ onInterestClick }: HeaderProps) {
           <div className="flex items-center gap-6">
             <button
               onClick={() => onInterestClick("header")}
-              className={`hidden text-xs font-medium tracking-[0.08em] uppercase transition-colors duration-300 cursor-pointer lg:block ${
-                scrolled
-                  ? "border border-black px-6 py-2.5 text-black hover:bg-black hover:text-white"
-                  : "border border-white/40 px-6 py-2.5 text-white hover:bg-white hover:text-black"
-              }`}
+              className="cta-interesse hidden px-6 py-2.5 text-xs font-semibold tracking-[0.08em] uppercase cursor-pointer lg:block"
             >
               Tenho interesse
             </button>

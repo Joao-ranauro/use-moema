@@ -143,15 +143,20 @@ public/
 - **White** `#FFFFFF` — dominante (60-70%)
 - **Black** `#000000` — secundário (20-30%)
 - **Steel** `#BCBFCC` — accent (5-10%) + variantes: steel-5, steel-10, steel-12, steel-18, steel-20, steel-40, steel-60
-- **Orange CTA** `#FF6B1A` (hover `#E85E0F`) — **EXCEÇÃO FECHADA ao BRD-002** (aprovada pelo João, 07.08.26).
-  Existe só para **2 elementos do Hero**: o botão "Tenho interesse" e o selo "Últimas unidades".
+- **Orange CTA** `#FF6B1A` (hover `#E85E0F`) — **EXCEÇÃO ao BRD-002** (aprovada pelo João, 07.08.26).
+  É a cor da **ação de conversão**: TODOS os 5 CTAs "Tenho interesse" (Header, MobileMenu, Hero, Localização,
+  Amenidades) + o selo "Últimas unidades" do Hero.
   Regras duras:
-  - Mora em `:root` **fora** do `@theme inline`, exposto por 2 classes semânticas (`.cta-hero`, `.pill-escassez`) —
-    NÃO promover a token `--color-*`, senão o Tailwind v4 gera `bg-`/`text-`/`border-` do laranja para a LP inteira
-  - Proibido em qualquer outra seção, hover, link, ícone ou borda. Máximo **2 elementos laranja** na LP, ambos acima da dobra
+  - Mora em `:root` **fora** do `@theme inline`, exposto por 2 classes semânticas (`.cta-interesse`,
+    `.pill-escassez`) — NÃO promover a token `--color-*`, senão o Tailwind v4 gera `bg-`/`text-`/`border-`
+    do laranja para a LP inteira
+  - Proibido em texto corrido, títulos, links de navegação, ícones ou bordas de seção. **Laranja = CTA de
+    interesse, e só.** Botão novo de interesse usa `.cta-interesse`; nunca reescrever a cor à mão
   - Guarda de auditoria: `grep -rn "FF6B1A" src/ | grep -v globals.css` → **0 linhas**
   - Acessibilidade: branco sobre `#FF6B1A` = **2,85:1** (reprova AA). Exceção consciente, decidida pelo João.
     Se um dia quiser conformidade: texto preto (7,37:1) ou laranja `#C24A00` (4,91:1 com branco)
+  - O Header perdeu a variação de estilo do CTA por scroll (era outline branco/preto) — agora é laranja fixo
+    nos dois estados; a logo continua alternando branca/preta
 
 ### Tipografia (Inter — única fonte)
 | Classe | Tamanho (clamp) | Peso | Uso |
@@ -173,7 +178,7 @@ public/
 | `.btn-mask` | Efeito clip-path fill no hover de botões |
 | `.hover-underline` | Underline que aparece com scaleX no hover |
 | `.scroll-indicator` | Animação CSS bounce para indicador de scroll |
-| `.cta-hero` | Botão laranja do Hero (exceção de marca — ver Paleta) |
+| `.cta-interesse` | Botão laranja de conversão — usado nos 5 CTAs "Tenho interesse" (ver Paleta) |
 | `.pill-escassez` / `.pill-escassez-dot` | Selo "Últimas unidades" (laranja translúcido + blur) |
 
 ### Easing
@@ -202,6 +207,7 @@ public/
 
 ### Header
 - Fixo `z-50`, transparente com logo branca no topo, `.glass-strong` com logo preta ao scrollar (>80px)
+- CTA "Tenho interesse" usa `.cta-interesse` (laranja) nos dois estados — não volta a ser outline
 - Nav desktop: `lg:` — items com `.hover-underline`
 - Mobile: hamburger → `MobileMenu` (overlay fullscreen, AnimatePresence)
 

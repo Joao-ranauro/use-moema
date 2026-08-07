@@ -109,7 +109,7 @@ export function LocationSection({ onInterestClick }: LocationSectionProps) {
             <div className="mt-12 flex justify-center lg:justify-start">
               <button
                 onClick={() => onInterestClick("location")}
-                className="bg-black px-10 py-3.5 text-xs font-medium tracking-[0.08em] uppercase text-white hover:bg-black/85 transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                className="cta-interesse px-10 py-3.5 text-xs font-semibold tracking-[0.08em] uppercase cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
               >
                 Tenho Interesse
               </button>
