@@ -37,6 +37,10 @@ const MOTIVATIONS = [
 
 const STEP_NOMES = ["contato", "intencao", "investimento"] as const;
 
+/* Campo de texto — caixa clara, borda visível, foco laranja (alto contraste) */
+const INPUT_CLASS =
+  "w-full rounded-lg border border-black/20 bg-white px-4 py-3 text-sm text-black placeholder:text-black/40 transition-colors duration-200 focus:border-[var(--cta-orange)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--cta-orange)_25%,transparent)]";
+
 /* ─── Phone mask helper ─── */
 function formatPhone(value: string): string {
   const digits = value.replace(/\D/g, "").slice(0, 11);
@@ -273,13 +277,13 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
         >
           {/* Overlay */}
           <div
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={handleClose}
           />
 
           {/* Card */}
           <motion.div
-            className="relative z-10 w-full max-w-lg bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden"
+            className="relative z-10 w-full max-w-lg bg-white border border-steel-40 rounded-2xl overflow-hidden shadow-2xl"
             variants={cardVariants}
             initial="hidden"
             animate="visible"
@@ -289,7 +293,7 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
             {/* Close button */}
             <button
               onClick={handleClose}
-              className="absolute top-5 right-5 z-10 flex h-8 w-8 items-center justify-center text-white/40 hover:text-white transition-colors cursor-pointer"
+              className="absolute top-5 right-5 z-10 flex h-8 w-8 items-center justify-center text-black/50 hover:text-black transition-colors cursor-pointer"
               aria-label="Fechar"
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -316,14 +320,14 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                   }}
                 >
                   <Image
-                    src="/logos/use-moema-branco.svg"
+                    src="/logos/use-moema-preto.svg"
                     alt="use.moema"
                     width={140}
                     height={32}
                     className="mb-8"
                   />
-                  <h3 className="text-h1 text-white">Obrigado.</h3>
-                  <p className="text-body text-white/40 mt-4 text-center max-w-xs">
+                  <h3 className="text-h1 text-black">Obrigado.</h3>
+                  <p className="text-body text-black/70 mt-4 text-center max-w-xs">
                     Nossa equipe entrará em contato em breve.
                   </p>
                 </motion.div>
@@ -336,21 +340,25 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                       {STEPS.map((s, i) => (
                         <div key={s.id} className="flex items-center gap-3">
                           <div
-                            className={`h-2 w-2 rounded-full transition-all duration-300 ${
+                            className={`h-2.5 w-2.5 rounded-full transition-all duration-300 ${
                               i < step
-                                ? "bg-white"
+                                ? "bg-[var(--cta-orange)]"
                                 : i === step
-                                  ? "bg-white ring-4 ring-white/10"
-                                  : "bg-white/15"
+                                  ? "bg-[var(--cta-orange)] ring-4 ring-[color-mix(in_srgb,var(--cta-orange)_20%,transparent)]"
+                                  : "bg-black/15"
                             }`}
                           />
                           {i < STEPS.length - 1 && (
-                            <div className="h-px w-8 bg-white/10" />
+                            <div
+                              className={`h-px w-8 transition-colors duration-300 ${
+                                i < step ? "bg-[var(--cta-orange)]" : "bg-black/15"
+                              }`}
+                            />
                           )}
                         </div>
                       ))}
                     </div>
-                    <p className="text-caption text-white/25 mt-3">
+                    <p className="text-caption text-black/60 mt-3">
                       {step + 1} de {STEPS.length} — {STEPS[step].label}
                     </p>
                   </div>
@@ -371,31 +379,46 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                             className="space-y-6"
                           >
                             <div>
-                              <h3 className="text-h3 text-white mb-1">
+                              <h3 className="text-h3 text-black mb-1">
                                 Seus dados
                               </h3>
-                              <p className="text-sm text-white/30">
+                              <p className="text-sm text-black/70">
                                 Para entrarmos em contato.
                               </p>
                             </div>
 
-                            <div className="space-y-5">
+                            <div className="space-y-4">
                               <div>
+                                <label
+                                  htmlFor="lead-nome"
+                                  className="block text-xs font-semibold text-black mb-1.5"
+                                >
+                                  Nome completo
+                                </label>
                                 <input
+                                  id="lead-nome"
                                   {...register("name", {
                                     required: "Nome é obrigatório",
                                   })}
-                                  placeholder="Nome"
-                                  className="w-full bg-transparent border-b border-white/10 py-3.5 text-sm text-white placeholder:text-white/25 focus:border-white focus:outline-none transition-colors duration-500"
+                                  placeholder="Como podemos te chamar?"
+                                  autoComplete="name"
+                                  className={INPUT_CLASS}
                                 />
                                 {errors.name && (
-                                  <p className="text-xs text-red-400 mt-1.5">
+                                  <p className="text-xs font-medium text-[#c00000] mt-1.5">
                                     {errors.name.message}
                                   </p>
                                 )}
                               </div>
                               <div>
+                                <label
+                                  htmlFor="lead-email"
+                                  className="block text-xs font-semibold text-black mb-1.5"
+                                >
+                                  E-mail
+                                </label>
                                 <input
+                                  id="lead-email"
                                   {...register("email", {
                                     required: "E-mail é obrigatório",
                                     pattern: {
@@ -404,17 +427,26 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                                     },
                                   })}
                                   type="email"
-                                  placeholder="E-mail"
-                                  className="w-full bg-transparent border-b border-white/10 py-3.5 text-sm text-white placeholder:text-white/25 focus:border-white focus:outline-none transition-colors duration-500"
+                                  placeholder="seunome@email.com"
+                                  autoComplete="email"
+                                  inputMode="email"
+                                  className={INPUT_CLASS}
                                 />
                                 {errors.email && (
-                                  <p className="text-xs text-red-400 mt-1.5">
+                                  <p className="text-xs font-medium text-[#c00000] mt-1.5">
                                     {errors.email.message}
                                   </p>
                                 )}
                               </div>
                               <div>
+                                <label
+                                  htmlFor="lead-telefone"
+                                  className="block text-xs font-semibold text-black mb-1.5"
+                                >
+                                  Telefone (WhatsApp)
+                                </label>
                                 <input
+                                  id="lead-telefone"
                                   {...register("phone", {
                                     required: "Telefone é obrigatório",
                                     pattern: {
@@ -423,16 +455,18 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                                     },
                                   })}
                                   type="tel"
-                                  placeholder="Telefone"
+                                  placeholder="(11) 99999-9999"
+                                  autoComplete="tel"
+                                  inputMode="tel"
                                   maxLength={15}
                                   onChange={(e) => {
                                     const formatted = formatPhone(e.target.value);
                                     setValue("phone", formatted, { shouldValidate: !!errors.phone });
                                   }}
-                                  className="w-full bg-transparent border-b border-white/10 py-3.5 text-sm text-white placeholder:text-white/25 focus:border-white focus:outline-none transition-colors duration-500"
+                                  className={INPUT_CLASS}
                                 />
                                 {errors.phone && (
-                                  <p className="text-xs text-red-400 mt-1.5">
+                                  <p className="text-xs font-medium text-[#c00000] mt-1.5">
                                     {errors.phone.message}
                                   </p>
                                 )}
@@ -453,10 +487,10 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                             className="space-y-6"
                           >
                             <div>
-                              <h3 className="text-h3 text-white mb-1">
+                              <h3 className="text-h3 text-black mb-1">
                                 Qual sua intenção de compra?
                               </h3>
-                              <p className="text-sm text-white/30">
+                              <p className="text-sm text-black/70">
                                 Selecione uma ou ambas as opções.
                               </p>
                             </div>
@@ -469,10 +503,10 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                                     key={m.value}
                                     type="button"
                                     onClick={() => toggleMotivation(m.value)}
-                                    className={`relative flex flex-col items-center justify-center py-10 border rounded-xl transition-all duration-300 cursor-pointer ${
+                                    className={`relative flex flex-col items-center justify-center py-10 border-2 rounded-xl transition-all duration-300 cursor-pointer ${
                                       selected
-                                        ? "border-white bg-white/8 text-white"
-                                        : "border-white/10 text-white/40 hover:border-white/25 hover:text-white/60"
+                                        ? "border-[var(--cta-orange)] bg-[color-mix(in_srgb,var(--cta-orange)_10%,transparent)] text-black"
+                                        : "border-black/15 text-black/70 hover:border-black/40 hover:text-black"
                                     }`}
                                   >
                                     <span className="text-h3 font-light">
@@ -497,7 +531,7 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                                         >
                                           <path
                                             d="M3 8.5l3.5 3.5L13 4"
-                                            stroke="white"
+                                            stroke="var(--cta-orange)"
                                             strokeWidth="1.5"
                                             strokeLinecap="round"
                                             strokeLinejoin="round"
@@ -524,10 +558,10 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                             className="space-y-6"
                           >
                             <div>
-                              <h3 className="text-h3 text-white mb-1">
+                              <h3 className="text-h3 text-black mb-1">
                                 Faixa de investimento
                               </h3>
-                              <p className="text-sm text-white/30">
+                              <p className="text-sm text-black/70">
                                 Selecione o valor planejado.
                               </p>
                             </div>
@@ -540,17 +574,17 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                                     key={b.value}
                                     type="button"
                                     onClick={() => setValue("budget", b.value)}
-                                    className={`w-full flex items-center px-5 py-4 border rounded-xl transition-all duration-300 cursor-pointer text-left ${
+                                    className={`w-full flex items-center px-5 py-4 border-2 rounded-xl transition-all duration-300 cursor-pointer text-left ${
                                       selected
-                                        ? "border-white bg-white/8 text-white"
-                                        : "border-white/10 text-white/40 hover:border-white/25 hover:text-white/60"
+                                        ? "border-[var(--cta-orange)] bg-[color-mix(in_srgb,var(--cta-orange)_10%,transparent)] text-black"
+                                        : "border-black/15 text-black/70 hover:border-black/40 hover:text-black"
                                     }`}
                                   >
                                     <div
-                                      className={`h-3 w-3 rounded-full border mr-4 flex-shrink-0 transition-all duration-300 ${
+                                      className={`h-3.5 w-3.5 rounded-full border-2 mr-4 flex-shrink-0 transition-all duration-300 ${
                                         selected
-                                          ? "border-white bg-white"
-                                          : "border-white/25"
+                                          ? "border-[var(--cta-orange)] bg-[var(--cta-orange)]"
+                                          : "border-black/30"
                                       }`}
                                     />
                                     <span className="text-sm font-medium">
@@ -568,7 +602,7 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                     {/* Error banner */}
                     {submitError && (
                       <div className="mx-8 mb-2">
-                        <p className="text-sm text-red-400 bg-red-400/10 border border-red-400/20 rounded px-4 py-3">
+                        <p className="text-sm font-medium text-[#c00000] bg-[#ffc7ce] border border-[#c00000]/30 rounded-lg px-4 py-3">
                           {submitError}
                         </p>
                       </div>
@@ -580,10 +614,10 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                         type="button"
                         onClick={prev}
                         disabled={step === 0}
-                        className={`text-xs font-medium tracking-[0.08em] uppercase transition-all duration-300 cursor-pointer ${
+                        className={`text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-300 cursor-pointer ${
                           step === 0
                             ? "opacity-0 pointer-events-none"
-                            : "text-white/40 hover:text-white"
+                            : "text-black/70 hover:text-black"
                         }`}
                       >
                         ← Voltar
@@ -594,10 +628,10 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                           type="button"
                           onClick={next}
                           disabled={!isStepValid()}
-                          className={`group relative overflow-hidden inline-flex items-center justify-center border px-8 py-3.5 text-xs font-medium tracking-[0.08em] uppercase transition-all duration-300 cursor-pointer ${
+                          className={`inline-flex items-center justify-center rounded-lg px-8 py-3.5 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-300 ${
                             isStepValid()
-                              ? "border-white/30 text-white hover:bg-white hover:text-black"
-                              : "border-white/10 text-white/20 cursor-not-allowed"
+                              ? "cta-interesse cursor-pointer"
+                              : "cursor-not-allowed bg-black/8 text-black/40"
                           }`}
                         >
                           Próximo →
@@ -606,10 +640,10 @@ export function InterestModal({ open, onClose }: InterestModalProps) {
                         <button
                           type="submit"
                           disabled={!isStepValid() || isSubmitting}
-                          className={`group relative overflow-hidden inline-flex items-center justify-center border px-8 py-3.5 text-xs font-medium tracking-[0.08em] uppercase transition-all duration-300 cursor-pointer ${
+                          className={`inline-flex items-center justify-center rounded-lg px-8 py-3.5 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-300 ${
                             isStepValid() && !isSubmitting
-                              ? "border-white/30 text-white hover:bg-white hover:text-black"
-                              : "border-white/10 text-white/20 cursor-not-allowed"
+                              ? "cta-interesse cursor-pointer"
+                              : "cursor-not-allowed bg-black/8 text-black/40"
                           }`}
                         >
                           {isSubmitting ? "Enviando..." : "Enviar →"}
