@@ -271,6 +271,24 @@ public/
 
 **Fluxo completo:** InterestModal (form) → POST `/api/leads` → Supabase `lp_leads` → Email (Resend) → Telegram Bot
 
+### InterestModal — tema claro (redesenhado 2026-08-07)
+O modal é o ÚNICO formulário vivo da LP (ContactSection existe mas é órfã). Passou de fundo preto para
+**branco com texto preto**, priorizando contraste e clareza. Ao mexer, manter estas decisões:
+- Card `bg-white` + `border-steel-40` + sombra; overlay `bg-black/70`. Texto de apoio em `black/70`
+  (nunca voltar para `white/30`, que era ilegível)
+- **Todo campo tem `<label>` visível acima** (Nome completo / E-mail / Telefone (WhatsApp)) — placeholder
+  sozinho some ao digitar e o usuário perde a referência. Placeholder serve só de exemplo de formato
+- Campos são caixas com borda (`INPUT_CLASS`, constante no topo do arquivo), não underline
+- `autoComplete` + `inputMode` em todos os campos — teclado certo e preenchimento automático no celular
+- Laranja `var(--cta-orange)` marca **estado**: foco do campo (borda + ring), opção selecionada
+  (borda 2px + fundo 10%), bolinhas de progresso e os botões Próximo/Enviar (`.cta-interesse`)
+- Botão desabilitado = `bg-black/8 text-black/40` (visível), nunca quase-invisível
+- Erros em `#c00000` sobre `#ffc7ce` (paleta use.inc)
+- **Nunca mandar PII para o PostHog** — os eventos do modal continuam só com nomes de campos e labels
+
+> **Pendente**: a página `/obrigado` ainda está no tema escuro antigo — o fluxo termina com uma quebra
+> visual. Ajustar quando o João decidir.
+
 ### API Route (`src/app/api/leads/route.ts`)
 - Validação com zod (`leadSchema`)
 - Rate limiter in-memory (5 req/min por IP)
@@ -281,8 +299,8 @@ public/
 ### Variáveis de Ambiente (`.env.local`)
 | Variável | Serviço |
 |---|---|
-| `SUPABASE_URL` | Supabase (evnehcjypsnzranpygek) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase (service role, server-only — única key usada) |
+| `SUPABASE_URL` | Supabase — projeto `gwiubezcpajbigshuqbf` (AI_USE_ASSISTANT) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase (server-only, única key usada) — **hoje contém a chave ANON, ver Integrações Verificadas** |
 | `RESEND_API_KEY` | Resend (email) |
 | `TELEGRAM_BOT_TOKEN` | Telegram Bot |
 | `TELEGRAM_CHAT_ID` | Telegram Chat |
@@ -293,7 +311,20 @@ public/
 | `ADMIN_LP_PASSWORD` | Senha do painel `/admin-lp` (server-only) |
 
 ### Integrações Verificadas
-- Supabase insert: funcionando
+- Supabase insert: funcionando — **testado ponta a ponta em produção 2026-08-07** com lead fake
+  (`TESTE INTERNO - ignorar` / teste.lp@usemoema.com.br): POST `/api/leads` → 200, linha gravada em
+  `lp_leads` com nome/e-mail/telefone/motivation/budget corretos, redirect `/obrigado` OK
+- ⚠️ **`SUPABASE_SERVICE_ROLE_KEY` contém a chave ANON, não a service role** (verificado no `.env.local`
+  E na Vercel production em 2026-08-07 — JWT decodificado: `role: "anon"`, projeto `gwiubezcpajbigshuqbf`).
+  Funciona só porque a tabela `lp_leads` tem policy de RLS que permite INSERT ao anon; SELECT é negado
+  (por isso leitura com essa chave devolve `[]`). **Fragilidade**: se a policy mudar, a captação de leads
+  para de gravar. Para ler a tabela, pegar a service role real via
+  `supabase projects api-keys --project-ref gwiubezcpajbigshuqbf`. Trocar a env pela service role
+  verdadeira quando o João autorizar
+- ⚠️ **Projeto Supabase real é `gwiubezcpajbigshuqbf`** (nome: AI_USE_ASSISTANT), não o
+  `evnehcjypsnzranpygek` que constava aqui antes — corrigido 2026-08-07
+- ⚠️ O `SUPABASE_URL` no `.env.local` tem um `\n` literal no fim do valor (quebra `curl`/scripts locais;
+  o SDK tolera). Limpar quando for mexer nas envs
 - Email (Resend): funcionando
 - Telegram notificação: funcionando
 - Instagram: funcionando (verificado 2026-03-12)
