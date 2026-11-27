@@ -54,3 +54,6 @@ next-env.d.ts
 
 # Saída dos testes visuais Playwright
 tests/output/
+
+# Planilhas de leads exportadas (dado pessoal de cliente — nunca vai ao repositório)
+/exports/

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git pull *)",
+      "Bash(git push *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git revert *)",
+      "Bash(gh run list *)",
+      "Bash(gh run watch *)",
+      "Bash(gh run view *)",
+      "Bash(gh run rerun *)"
+    ]
+  }
+}

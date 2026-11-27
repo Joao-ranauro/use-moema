@@ -1,0 +1,25 @@
+# Publicação automática. A cada mudança na master, publica no ar.
+# Não revisa nem barra nada: o que o dono do projeto enviar vai ao ar.
+name: Publicar
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publicar
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "::error::Falta o segredo VERCEL_DEPLOY_HOOK."; exit 1; }
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Publicação pedida. O site é montado na Vercel e entra no ar em 1 a 2 minutos."

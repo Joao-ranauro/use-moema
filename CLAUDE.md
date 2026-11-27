@@ -10,9 +10,34 @@
 - **Idioma**: pt-BR
 - **Dev**: `npm run dev` → localhost:3000
 - **Build**: `npm run build`
-- **Deploy**: `npx vercel --prod --yes` (force deploy) ou push para `master` (auto-deploy Vercel)
+- **Publicar**: `/publicar` (envia para a `master` e vai ao ar sozinho — ver "Quem edita e como publica")
 - **Screenshot**: `node scripts/screenshot.mjs` → `screenshots/full-page.png` (usa Playwright)
 - **Produção**: https://usemoema.com.br
+
+---
+
+## Quem edita e como publica (desde 27.11.26)
+
+- **O dono deste projeto é o Leo** (diretor comercial, GitHub `leocasantos`). Ele decide o que muda na LP
+  e publica sozinho. Quem pede a mudança nesta pasta é o dono: o pedido dele já é o OK
+- **Como publica**: pede a mudança e digita `/publicar` (`.claude/commands/publicar.md`). O comando salva,
+  envia para a `master` e acompanha. **Todo envio para a `master` vai ao ar, sem revisão** de pessoa nem de
+  robô. `/publicar desfaz` volta a última
+- **Como funciona por baixo**: `.github/workflows/publicar.yml` aciona o gatilho de publicação da Vercel
+  (segredo `VERCEL_DEPLOY_HOOK` no GitHub); a Vercel monta o site e põe no ar em 1 a 2 minutos. O
+  `vercel.json` tem `git.deploymentEnabled: false` de propósito (a Vercel não publica direto pelo GitHub,
+  só pelo gatilho) — não remover
+- **Não recolocar conferência que barre a publicação** (teste obrigatório, aprovação, pull request).
+  `npm run build` e testes são opcionais: aviso para o dono, nunca impedimento. Se o site não montar na
+  Vercel, o antigo continua no ar
+- **Não pedir aprovação nem mandar pendência deste projeto ao João.** Só chamar o João se quebrar algo que
+  está no nome dele: o repositório (`Joao-ranauro/use-moema`), a conta da Vercel, o domínio, o gatilho, e
+  as chaves e senhas (variáveis da Vercel, Supabase, PostHog, Resend, Telegram) — essas continuam só com ele
+- As regras de marca, de números (RAG) e de dados abaixo continuam valendo como orientação; o dono pode mudá-las
+- **Atenção — a LP capta leads reais**: o formulário grava em `lp_leads` e avisa por e-mail/Telegram. Ao
+  mexer no formulário ou em `/api/leads`, testar o envio depois de publicar
+- **Nunca enviar ao repositório** `.env.local` nem `exports/` (planilhas de leads) — o repositório é
+  PÚBLICO no GitHub; os dois já estão no `.gitignore`
 
 ---
 
@@ -287,7 +312,7 @@ O modal é o ÚNICO formulário vivo da LP (ContactSection existe mas é órfã)
 - **Nunca mandar PII para o PostHog** — os eventos do modal continuam só com nomes de campos e labels
 
 > **Pendente**: a página `/obrigado` ainda está no tema escuro antigo — o fluxo termina com uma quebra
-> visual. Ajustar quando o João decidir.
+> visual. Ajustar quando o dono decidir.
 
 ### API Route (`src/app/api/leads/route.ts`)
 - Validação com zod (`leadSchema`)
@@ -342,8 +367,13 @@ O modal é o ÚNICO formulário vivo da LP (ContactSection existe mas é órfã)
 - **Plataforma**: Vercel
 - **Repo**: `Joao-ranauro/use-moema` (branch `master`)
 - **Project ID**: `prj_EvEaEAzDPiQ9erBZJY13jXkvdBdr`
-- **Auto-deploy**: push para `master` → Vercel detecta e deploya
-- **Deploy manual**: `npx vercel --prod --yes` (deploy direto, mais confiável)
+- **Publicação**: `/publicar` → push para `master` → `.github/workflows/publicar.yml` aciona o gatilho da Vercel
+  (`publicar-github`, ramo `master`) → a Vercel monta e publica. Ver "Quem edita e como publica"
+- **Ligação Vercel ↔ GitHub**: religada em 27.11.26 a `Joao-ranauro/use-moema` (antes apontava para o
+  repositório antigo `joaoranauro1/use-moema`, parado desde abr/2026; por isso o "auto-deploy" não funcionava
+  e tudo saía pelo terminal)
+- **Deploy pelo terminal** (`npx vercel --prod --yes`): só funciona na máquina do João (conta da Vercel dele);
+  ficou como reserva
 - **Domínio**: usemoema.com.br (principal) + www.usemoema.com.br (adicionado ao projeto em 2026-07-08;
   redireciona 308 → apex via `redirects()` no `next.config.ts` — NÃO remover, senão o www vira conteúdo duplicado)
 - **Vercel CLI auth**: `$APPDATA/com.vercel.cli/Data/auth.json`
@@ -440,14 +470,11 @@ Fundamentos de SEO todos no ar — ao mexer em metadata/copy, manter estas peça
 
 ## Regras Operacionais
 
-### Antes de qualquer deploy
-1. Rodar `npm run build` local — verificar se compila sem erro
-2. Conferir que todas as env vars existem na Vercel (`npx vercel env ls`)
-3. Commitar tudo antes de deployar — `git status` limpo
-
-### Deploy
-- **Preferir** `npx vercel --prod --yes` (deploy direto, mais confiável)
-- **Alternativa**: push para `master` (auto-deploy, mas pode conflitar com branches do Vercel)
+### Publicar
+- **Sempre por `/publicar`** (push para `master` → vai ao ar). Nada barra a publicação
+- `npm run build` local é opcional: serve para achar o erro quando a mudança não aparece no site
+- Env var nova: só o João consegue cadastrar na Vercel (`npx vercel env add`) — é o único caso de chamá-lo
+- Reserva (só na máquina do João): `npx vercel --prod --yes`
 - **Cuidado**: Vercel cria branches automáticas para integrações (ex: `vercel/vercel-web-analytics-*`) — ignorar/fechar esses PRs se já fizemos a integração manual
 - **Verificar** deploy: acessar o site + checar build logs no dashboard
 
